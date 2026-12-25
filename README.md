@@ -23,8 +23,8 @@ Open `index.html` in any modern web browser. No build step or installation is re
 
 ## Build the APK
 
-GitHub Actions builds the APK automatically when the calculator or Android project changes on the `main` branch. The workflow copies `index.html` into the Android app assets, builds a debug-signed APK, uploads it as a workflow artifact, and publishes it to the `apk-latest` GitHub Release.
+The Android app loads the original calculator from local assets with no browser address bar or extra app UI. A GitHub Actions workflow is prepared locally to build a debug-signed APK and publish it to the `apk-latest` GitHub Release; adding workflow files requires GitHub App workflow permission.
 
 ## Live version
 
-After GitHub Pages is enabled for this repository, the calculator will be available from the repository's Pages URL.
+After GitHub Pages is enabled for this repository, the shared Pages link will show two options: **Download APK** and **Open in Browser**. The landing page is `index.html`; the original calculator is preserved unchanged in `calculator.html` and inside the Android app.
