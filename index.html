@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Digital Calculator</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#030704">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+
+<style>
+:root{--g:#00ff41;--p:#ff2d95;--b:#19a7ff;--bg:#030704;--c:#09140d}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--g);font-family:ui-monospace,Consolas,"Courier New",monospace;
+background-image:linear-gradient(rgba(0,255,156,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,156,.05) 1px,transparent 1px);background-size:28px 28px}
+.wrap{max-width:880px;margin:0 auto;padding:22px 16px 40px}
+h1{font-size:clamp(24px,6vw,42px);margin:8px 0 4px;text-align:center;background:linear-gradient(90deg,var(--g),var(--b),var(--p),var(--g));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 6s linear infinite}
+.sub{text-align:center;color:var(--b);margin:0 0 22px}
+@keyframes flow{to{background-position:300% 0}}
+@keyframes edge{0%,100%{border-color:var(--g);box-shadow:0 0 14px rgba(0,255,156,.35)}33%{border-color:var(--b);box-shadow:0 0 14px rgba(25,167,255,.4)}66%{border-color:var(--p);box-shadow:0 0 14px rgba(255,45,149,.4)}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:var(--c);border:2px solid var(--g);border-radius:14px;padding:18px;cursor:pointer;color:inherit;text-align:left;font:inherit;animation:edge 7s infinite}
+.card:nth-child(2){animation-delay:-1.2s}.card:nth-child(3){animation-delay:-2.4s}.card:nth-child(4){animation-delay:-3.6s}.card:nth-child(5){animation-delay:-4.8s}.card:nth-child(6){animation-delay:-6s}
+.card:hover{transform:translateY(-3px)}
+.card .i{font-size:30px}.card b{display:block;font-size:18px;margin:6px 0 2px;color:#fff}.card span{color:var(--b);font-size:14px}
+#view{display:none}
+.back{background:none;border:2px solid var(--p);color:var(--p);padding:8px 14px;border-radius:10px;font:inherit;cursor:pointer;margin-bottom:14px}
+.panel{background:var(--c);border:2px solid var(--b);border-radius:14px;padding:16px;max-width:460px;margin:0 auto}
+.panel h2{margin:0 0 12px;color:#fff;font-size:20px}
+.disp{background:#000;border:1px solid var(--g);border-radius:10px;padding:10px 12px;min-height:76px;text-align:right;word-break:break-all}
+.disp small{display:block;color:var(--b);min-height:20px}.disp div{font-size:28px;color:var(--g)}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.keys button,.go{padding:14px 4px;font:inherit;font-size:17px;border-radius:10px;border:1px solid var(--g);background:#06100a;color:var(--g);cursor:pointer}
+.keys button:active,.go:active{background:var(--g);color:#000}
+.keys .op{border-color:var(--b);color:var(--b)}.keys .fn{border-color:var(--p);color:var(--p)}.keys .eq{background:var(--g);color:#000;font-weight:700}
+label{display:block;margin:10px 0 4px;color:var(--b);font-size:14px}
+input,select,textarea{width:100%;background:#000;color:var(--g);border:1px solid var(--g);border-radius:8px;padding:10px;font:inherit;font-size:16px}
+.go{width:100%;margin-top:12px;background:var(--p);border-color:var(--p);color:#fff;font-weight:700}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.res{margin-top:14px;display:grid;gap:6px}
+.res div{display:flex;justify-content:space-between;gap:10px;background:#000;border-left:3px solid var(--p);padding:8px 10px;border-radius:6px}
+.res div span:first-child{color:var(--b)}.res div span:last-child{color:var(--g);text-align:right;word-break:break-word}
+.status{font-size:13px;color:var(--p);margin-top:8px}
+a.fb{display:block;text-align:center;text-decoration:none;margin-top:12px;padding:14px;border-radius:10px;background:var(--b);color:#000;font-weight:700}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{padding:14px}.card b{font-size:16px}.card span{color:#5dffa0;font-size:13px}
+h1{background:none;color:var(--g);text-shadow:0 0 8px var(--g),0 0 24px rgba(0,255,65,.5);animation:glitch 4s infinite}
+h1::before{content:"> "}h1::after{content:"_";animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@keyframes glitch{0%,92%,100%{transform:none}94%{transform:translateX(-2px);text-shadow:2px 0 var(--p),-2px 0 var(--b)}96%{transform:translateX(2px)}}
+@keyframes edge{0%,100%{border-color:var(--g);box-shadow:0 0 10px rgba(0,255,65,.35)}50%{border-color:#7dffb0;box-shadow:0 0 22px rgba(0,255,65,.7)}85%{border-color:var(--b);box-shadow:0 0 14px rgba(25,167,255,.5)}92%{border-color:var(--p);box-shadow:0 0 14px rgba(255,45,149,.5)}}
+.sub{color:var(--g);opacity:.85}.sub::before{content:"$ "}
+#rain{position:fixed;inset:0;width:100%;height:100%;z-index:0;opacity:.3;pointer-events:none}
+.wrap{position:relative;z-index:1}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px)}
+.card,.panel{background:rgba(2,12,5,.9)}.panel{border-color:var(--g);box-shadow:0 0 18px rgba(0,255,65,.25)}
+label{color:#5dffa0}
+.keys .eq{grid-column:1/-1}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tabs{display:flex;gap:6px;margin-bottom:6px}.tabs button{flex:1;padding:10px 4px;background:#000;border:1px solid var(--g);color:var(--g);border-radius:8px;font:inherit;cursor:pointer}.tabs button.on{background:var(--g);color:#000;font-weight:700}
+.sec[hidden]{display:none}
+.go.sb{background:transparent;border-color:var(--b);color:var(--b)}
+.sol{margin-top:12px;background:#000;border:1px dashed var(--b);border-radius:10px;padding:10px;color:#baffd0;font-size:14px;line-height:1.7}
+.sol[hidden]{display:none}.sol div{padding:3px 0;border-bottom:1px dotted rgba(0,255,65,.2);word-break:break-word}.sol div:last-child{border:0;color:var(--p);font-weight:700}
+h3.hd{margin:22px 0 4px;color:#fff;font-size:16px;border-top:1px dashed var(--g);padding-top:14px}.card:last-child:nth-child(odd){grid-column:1/-1}
+.row3[hidden]{display:none}
+.edit{margin-top:8px;background:none;border:1px dashed var(--p);color:var(--p);border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer}
+.term{display:block;text-decoration:none;padding:24px 16px;border:1px solid var(--g);border-radius:12px;background:#000;font-size:20px;line-height:1.9;color:var(--g);text-shadow:0 0 6px var(--g),0 0 16px rgba(0,255,65,.6);box-shadow:inset 0 0 24px rgba(0,255,65,.15),0 0 18px rgba(0,255,65,.3)}
+.term .pr{color:var(--p);text-shadow:0 0 8px var(--p)}.term .cur{animation:blink 1s steps(1) infinite}
+@keyframes bgs{0%{background-color:#030704}50%{background-color:#021409}100%{background-color:#020b14}}
+body{animation:bgs 14s ease-in-out infinite alternate}
+#rain{opacity:.6}
+body::before{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.8) 100%)}
+.tabs button{font-size:13px}.row3 label,.row2 label{margin-top:0}
+#dots{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.bt{width:100%;border-collapse:collapse;margin-top:16px;font-size:14px}.bt th,.bt td{border:1px solid rgba(0,255,65,.35);padding:7px 6px;text-align:center}.bt th{color:#5dffa0;font-weight:600}.bt td:first-child{text-align:left;color:#fff}.bt tr.on td{background:rgba(0,255,65,.18);color:#fff;font-weight:700;text-shadow:0 0 8px var(--g)}
+.cvw{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:stretch}
+.cvb{border-radius:14px;padding:12px;background:linear-gradient(160deg,rgba(0,0,0,.8),rgba(0,0,0,.45))}
+.cvb.from{border:1px solid var(--b);box-shadow:0 0 16px rgba(25,167,255,.3),inset 0 0 18px rgba(25,167,255,.08)}
+.cvb.to{border:1px solid var(--g);box-shadow:0 0 16px rgba(0,255,65,.3),inset 0 0 18px rgba(0,255,65,.08)}
+.cvh{font-size:12px;letter-spacing:.2em;font-weight:700;margin-bottom:8px}.from .cvh{color:var(--b)}.to .cvh{color:var(--g)}
+.cvb select,.cvb input{margin:0 0 10px}.from select,.from input{border-color:var(--b);color:#bfe6ff;caret-color:var(--b)}
+.cvr{background:#000;border:1px solid var(--g);border-radius:8px;padding:10px;min-height:46px;font-size:20px;color:var(--g);text-shadow:0 0 10px var(--g);word-break:break-all;cursor:pointer}
+.swp{align-self:center;width:42px;height:42px;border-radius:50%;border:2px solid var(--p);background:#000;color:var(--p);font-size:20px;cursor:pointer;box-shadow:0 0 14px rgba(255,45,149,.5);text-shadow:0 0 8px var(--p)}.swp:active{background:var(--p);color:#000}
+.cvm{min-height:20px;font-size:13px;margin-top:10px;color:#5dffa0}.cvm.bad{color:var(--p)}
+@media(max-width:380px){.cvw{grid-template-columns:1fr}.swp{justify-self:center;transform:rotate(90deg)}}
+</style>
+</head>
+<body>
+<canvas id="rain"></canvas>
+<canvas id="dots"></canvas>
+<div class="wrap">
+<h1>Welcome to Shahin Calculator</h1>
+<p class="sub">Digital Calculator</p>
+<div id="home" class="grid"></div>
+<div id="view"><button class="back" onclick="home()">← Back</button><div id="body"></div></div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const CARDS=[
+['simple','➕','Simple Calculator','যোগ-বিয়োগ-গুণ-ভাগ'],
+['sci','🧪','Scientific Calculator','sin, cos, tan, log, root'],
+['bin','🔄','Base Converter','Binary ⇄ Octal ⇄ Decimal ⇄ Hex'],
+['fs','🧮','পিতা-পুত্রের বয়স','বয়সের অঙ্ক, অনুপাত, যোগ-বিয়োগ'],
+['money','💱','Money Calculator','দেশ-ভিত্তিক টাকার রেট'],
+['age','🎂','Age Calculator','বয়স, দিন, সপ্তাহ, মাস, ঘণ্টা'],
+['contact','📨','Contact Us','Facebook-এ যোগাযোগ করুন']];
+$('#home').innerHTML=CARDS.map(c=>`<button class="card" onclick="openK('${c[0]}')"><div class="i">${c[1]}</div><b>${c[2]}</b><span>${c[3]}</span></button>`).join('');
+function home(){$('#view').style.display='none';$('#home').style.display='grid';}
+function openK(k){$('#home').style.display='none';$('#view').style.display='block';
+const c=CARDS.find(x=>x[0]===k);$('#body').innerHTML=`<div class="panel"><h2>${c[1]} ${c[2]}</h2>${R[k]()}</div>`;if(I[k])I[k]();scrollTo(0,0);}
+
+/* ---------- calculator engine ---------- */
+let deg=true;
+function ev(s){
+ s=s.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/π/g,'PI').replace(/√/g,'sqrt').replace(/\^/g,'**').replace(/(\d+(\.\d+)?)%/g,'($1/100)');
+ if(!/^[0-9+\-*/.()\s]*$/.test(s.replace(/sin|cos|tan|log|ln|sqrt|PI|E/g,'')))throw 0;
+ const d=x=>deg?x*Math.PI/180:x;
+ const r=new Function('sin','cos','tan','log','ln','sqrt','PI','E','return '+s)(x=>Math.sin(d(x)),x=>Math.cos(d(x)),x=>Math.tan(d(x)),Math.log10,Math.log,Math.sqrt,Math.PI,Math.E);
+ if(typeof r!=='number'||!isFinite(r))throw 0;return +r.toPrecision(12);
+}
+function pad(keys){return `<div class="disp"><small id="h"></small><div id="d">0</div></div><div class="keys">`+keys.map(k=>{
+ const t=typeof k==='string'?[k,k]:k;const cls=t[0]==='='?'eq':/[÷×−+]/.test(t[0])?'op':/^(C|⌫|DEG|RAD)$/.test(t[0])||t[1].length>1?'fn':'';
+ return `<button class="${cls}" data-v="${t[1]}">${t[0]}</button>`}).join('')+`</div>`}
+function solUI(p=''){return `<button class="go sb" id="sb-${p}">🧾 Solution দেখাও</button><div class="sol" id="so-${p}" hidden></div>`}
+function solWire(p=''){const b=$('#sb-'+p),o=$('#so-'+p);b.onclick=()=>{o.hidden=!o.hidden;b.textContent=o.hidden?'🧾 Solution দেখাও':'🧾 Solution লুকাও'}}
+function setSol(l,p=''){$('#so-'+p).innerHTML=l.map(x=>`<div>${x}</div>`).join('')}
+function steps(e){
+ const pr=s=>s.replace(/\*\*/g,'^').replace(/\*/g,'×').replace(/\//g,'÷').replace(/sqrt/g,'√').replace(/PI/g,'π');
+ let s=e.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/π/g,'PI').replace(/√/g,'sqrt').replace(/\^/g,'**').replace(/(\d+(\.\d+)?)%/g,'($1/100)');
+ const N='-?\\d+(?:\\.\\d+)?(?:e[+-]?\\d+)?',F='sin|cos|tan|log|ln|sqrt',f=x=>String(ev(x)),L=['১) '+e];let n=1,g=0;
+ if(/sin|cos|tan/.test(e))L.push(`(${deg?'DEG':'RAD'} মোড)`);
+ while(!new RegExp('^'+N+'$').test(s)&&g++<40){
+  let t=s.replace(new RegExp(`(${F})?\\(([^()]+)\\)`),(m,fn,c)=>fn?(/^-?[\d.]+$/.test(c)?f(m):fn+'('+f(c)+')'):f(c));
+  if(t===s)t=s.replace(new RegExp(`(?<![\\d.])(${N})\\*\\*(${N})`),f);
+  if(t===s)t=s.replace(new RegExp(`(?<![\\d.])(${N})([*/])(${N})`),f);
+  if(t===s)t=s.replace(new RegExp(`(?<![\\d.])(${N})([+-])(${N})`),f);
+  if(t===s)t=f(s);
+  s=t;L.push(`${++n}) = ${pr(s)}`)}
+ L.push('✅ উত্তর = '+ev(e));return L}
+function wire(){let e='';const d=$('#d'),h=$('#h');solWire();setSol(['"=" চাপলে ধাপে ধাপে সমাধান এখানে দেখাবে']);
+ const show=()=>{d.textContent=e||'0'};
+ $('.keys').onclick=ev0=>{const b=ev0.target.closest('button');if(!b)return;const v=b.dataset.v;
+  if(v==='C'){e='';h.textContent=''}
+  else if(v==='⌫'){e=e.replace(/(sin\(|cos\(|tan\(|log\(|ln\(|√\(|.)$/,'')}
+  else if(v==='DEG'){deg=!deg;b.textContent=deg?'DEG':'RAD'}
+  else if(v==='='){try{const r=ev(e);h.textContent=e+' =';try{setSol(steps(e))}catch(_){setSol(['১) '+e,'✅ উত্তর = '+r])}e=String(r)}catch(x){h.textContent='Error';setSol(['❌ Expression ঠিক নেই — বন্ধনী ও চিহ্ন মিলিয়ে দেখো']);e=''}}
+  else e+=v;show()}}
+
+const R={},I={};
+R.simple=()=>pad(['C','⌫','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','.','(',')','='])+solUI();
+I.simple=wire;
+R.sci=()=>pad(['DEG',['sin','sin('],['cos','cos('],['tan','tan('],['log','log('],['ln','ln('],['√','√('],['^','^'],'π',['e','E'],['x²','^2'],['10ˣ','10^'],'C','⌫','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','.','(',')','='])+solUI();
+I.sci=wire;
+
+/* ---------- age ---------- */
+R.age=()=>`<label>জন্ম তারিখ (Date of birth)</label><input type="date" id="dob"><button type="button" class="edit" id="ed">✏️ Edit — টাইপ করে দাও</button><div class="row3" id="typed" hidden style="margin-top:8px"><input id="dd" inputmode="numeric" maxlength="2" placeholder="দিন"><input id="mm" inputmode="numeric" maxlength="2" placeholder="মাস"><input id="yy" inputmode="numeric" maxlength="4" placeholder="বছর"></div><button class="go" id="agebtn">হিসাব করো</button><div class="res" id="ageout"></div>${solUI()}`;
+I.age=()=>{solWire();
+ const dob=$('#dob'),T=$('#typed'),dd=$('#dd'),mm=$('#mm'),yy=$('#yy'),ed=$('#ed');
+ const fromT=()=>{const d=+dd.value,m=+mm.value,y=+yy.value;if(!d||!m||yy.value.length!==4)return'';const t=new Date(y,m-1,d);return t.getFullYear()===y&&t.getMonth()===m-1&&t.getDate()===d?`${yy.value}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`:''};
+ ed.onclick=()=>{T.hidden=!T.hidden;ed.textContent=T.hidden?'✏️ Edit — টাইপ করে দাও':'📅 Calendar থেকে বাছো';if(!T.hidden&&dob.value){const[y,m,d]=dob.value.split('-');yy.value=y;mm.value=+m;dd.value=+d}};
+ [dd,mm,yy].forEach(i=>i.oninput=()=>{i.value=i.value.replace(/\D/g,'');const v=fromT();if(v)dob.value=v});
+setSol(['জন্ম তারিখ দিয়ে হিসাব করলে ধাপগুলো এখানে দেখাবে']);$('#dob').max=new Date().toISOString().slice(0,10);$('#agebtn').onclick=()=>{
+ const v=T.hidden?dob.value:fromT(),o=$('#ageout');if(!v){o.innerHTML='<div><span>জন্ম তারিখ দাও</span><span></span></div>';return}
+ const b=new Date(v),n=new Date();if(b>n){o.innerHTML='<div><span>ভবিষ্যতের তারিখ নেওয়া যায় না</span><span></span></div>';return}
+ let y=n.getFullYear()-b.getFullYear(),m=n.getMonth()-b.getMonth(),d=n.getDate()-b.getDate();
+ const D=x=>x.toLocaleDateString('en-GB'),L=x=>x.toLocaleString('en-US'),S=[`আজ ${D(n)} − জন্ম ${D(b)}`,`সরাসরি বিয়োগ: ${y} বছর ${m} মাস ${d} দিন`];
+ if(d<0){const dm=new Date(n.getFullYear(),n.getMonth(),0).getDate();m--;d+=dm;S.push(`দিন ঋণাত্মক → আগের মাসের ${dm} দিন যোগ, মাস −১ → ${d} দিন`)}
+ if(m<0){y--;m+=12;S.push(`মাস ঋণাত্মক → ১২ মাস যোগ, বছর −১ → ${m} মাস`)}
+ const ms=n-b,days=Math.floor(ms/864e5);let nb=new Date(n.getFullYear(),b.getMonth(),b.getDate());if(nb<=n)nb=new Date(n.getFullYear()+1,b.getMonth(),b.getDate());
+ const rows=[['বয়স',`${y} বছর ${m} মাস ${d} দিন`],['মোট মাস',L(y*12+m)],['মোট সপ্তাহ',L(Math.floor(days/7))],['মোট দিন',L(days)],['মোট ঘণ্টা',L(Math.floor(ms/36e5))],['মোট মিনিট',L(Math.floor(ms/6e4))],['পরের জন্মদিন',Math.ceil((nb-n)/864e5)+' দিন পরে']];
+ o.innerHTML=rows.map(r=>`<div><span>${r[0]}</span><span>${r[1]}</span></div>`).join('');
+ S.push(`মোট মাস = ${y}×১২ + ${m} = ${L(y*12+m)}`,`মোট দিন = (আজ − জন্ম) ÷ ২৪ ঘণ্টা = ${L(days)}`,`সপ্তাহ = ${L(days)} ÷ ৭ = ${L(Math.floor(days/7))}`,`ঘণ্টা = ${L(days)} × ২৪ ≈ ${L(Math.floor(ms/36e5))}`,`✅ বয়স = ${y} বছর ${m} মাস ${d} দিন`);setSol(S)}};
+
+/* ---------- money ---------- */
+const CUR=[['BDT','🇧🇩 বাংলাদেশ – টাকা'],['USD','🇺🇸 আমেরিকা – ডলার'],['INR','🇮🇳 ভারত – রুপি'],['SAR','🇸🇦 সৌদি – রিয়াল'],['AED','🇦🇪 UAE – দিরহাম'],['KWD','🇰🇼 কুয়েত – দিনার'],['MYR','🇲🇾 মালয়েশিয়া – রিংগিত'],['SGD','🇸🇬 সিঙ্গাপুর – ডলার'],['GBP','🇬🇧 যুক্তরাজ্য – পাউন্ড'],['EUR','🇪🇺 ইউরোপ – ইউরো'],['JPY','🇯🇵 জাপান – ইয়েন'],['CNY','🇨🇳 চীন – ইউয়ান'],['PKR','🇵🇰 পাকিস্তান – রুপি'],['CAD','🇨🇦 কানাডা – ডলার'],['AUD','🇦🇺 অস্ট্রেলিয়া – ডলার']];
+let rates={BDT:122,USD:1,INR:84,SAR:3.75,AED:3.67,KWD:.31,MYR:4.4,SGD:1.34,GBP:.78,EUR:.92,JPY:150,CNY:7.2,PKR:280,CAD:1.37,AUD:1.52},live=false;
+R.money=()=>{const o=s=>CUR.map(c=>`<option value="${c[0]}" ${c[0]===s?'selected':''}>${c[1]} (${c[0]})</option>`).join('');
+ return `<label>পরিমাণ</label><input type="number" id="amt" value="100" min="0"><div class="row2"><div><label>From</label><select id="f">${o('USD')}</select></div><div><label>To</label><select id="t">${o('BDT')}</select></div></div><button class="go" id="mb">কনভার্ট করো</button><div class="res" id="mo"></div>${solUI()}<div class="status" id="ms">রেট লোড হচ্ছে…</div>`};
+I.money=()=>{solWire();const run=()=>{const a=+$('#amt').value,f=$('#f').value,t=$('#t').value,r=a/rates[f]*rates[t],u=a/rates[f];setSol([`ধাপ ১: ${f} → USD: ${a} ÷ ${rates[f]} = ${+u.toFixed(6)} USD`,`ধাপ ২: USD → ${t}: ${+u.toFixed(6)} × ${rates[t]} = ${+r.toFixed(4)} ${t}`,`রেট: 1 ${f} = ${(rates[t]/rates[f]).toFixed(4)} ${t}`,`✅ ${a} ${f} = ${+r.toFixed(2)} ${t}`]);
+ $('#mo').innerHTML=`<div><span>${a} ${f}</span><span>${r.toLocaleString('en-US',{maximumFractionDigits:4})} ${t}</span></div><div><span>1 ${f}</span><span>${(rates[t]/rates[f]).toFixed(4)} ${t}</span></div>`};
+ $('#mb').onclick=run;$('#f').onchange=$('#t').onchange=$('#amt').oninput=run;run();
+ fetch('https://open.er-api.com/v6/latest/USD').then(r=>r.json()).then(j=>{if(j&&j.rates){rates=Object.assign(rates,j.rates);live=true;$('#ms').textContent='🟢 Live রেট ('+(j.time_last_update_utc||'').slice(0,16)+')';run()}}).catch(()=>{$('#ms').textContent='🔴 অনলাইন রেট পাওয়া যায়নি — আনুমানিক অফলাইন রেট ব্যবহার হচ্ছে'})};
+
+/* ---------- contact ---------- */
+const MSG='কোন পরামর্শ বা সংশোধনের জন্য ফেসবুকে যোগাযোগ করতে পারেন!!';
+R.contact=()=>`<a class="term" href="https://www.facebook.com/hm.shahin.sarkar" target="_blank" rel="noopener"><span class="pr">&gt; </span><span id="tt"></span><span class="cur">█</span></a>`;
+I.contact=()=>{let g;try{g=[...new Intl.Segmenter('bn',{granularity:'grapheme'}).segment(MSG)].map(x=>x.segment)}catch(e){g=[...MSG]}
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches){$('#tt').textContent=MSG;return}
+ let i=0;const iv=setInterval(()=>{const t=$('#tt');if(!t){clearInterval(iv);return}t.textContent=g.slice(0,++i).join('');if(i>=g.length)clearInterval(iv)},55)};
+
+const DG='0123456789ABCDEF',BN={2:'Binary',8:'Octal',10:'Decimal',16:'Hex'},DIGS={2:'0, 1',8:'0 – 7',10:'0 – 9',16:'0 – 9 ও A – F'},MAXD=64;
+function dv(x,b){const B=BigInt(b),o=[];if(x===0n)return['0 → 0'];while(x>0n){const r=Number(x%B);o.push(`${x} ÷ ${b} = ${x/B}, বাকি ${r}${r>9?' ('+DG[r]+')':''}`);x/=B}return o.length>12?[...o.slice(0,8),`⋯ (মোট ${o.length} ধাপ, মাঝের ধাপগুলো বাদ দিলাম)`,...o.slice(-2)]:o}
+function toBig(t,b){let n=0n;const B=BigInt(b);for(const c of t)n=n*B+BigInt(DG.indexOf(c));return n}
+function baseConv(raw,fb,tb){
+ raw=raw.trim().toUpperCase();let ng=raw[0]==='-'?'-':'';const t=ng?raw.slice(1):raw;
+ if(!t||t.length>MAXD||![...t].every(c=>DG.indexOf(c)>=0&&DG.indexOf(c)<fb))throw 0;
+ const n=toBig(t,fb);if(n===0n)ng='';
+ const S=[`ℹ️ ${BN[fb]} (Base ${fb}, অঙ্ক ${DIGS[fb]}) → ${BN[tb]} (Base ${tb}, অঙ্ক ${DIGS[tb]})`],tr=n.toString(tb).toUpperCase();
+ if(fb===10)S.push(`${ng}${t} আগে থেকেই Decimal`);
+ else{const T=[...t].map((c,i)=>`${c}${DG.indexOf(c)>9?'('+DG.indexOf(c)+')':''}×${BigInt(fb)**BigInt(t.length-1-i)}`);S.push(`${t} (${BN[fb]}) → Decimal: ${(T.length>8?[...T.slice(0,6),'⋯',...T.slice(-2)]:T).join(' + ')} = ${n}`)}
+ if(tb===10)S.push('Decimal-ই লক্ষ্য, তাই এখানেই শেষ');
+ else S.push(`${n} → ${BN[tb]}: ${tb} দিয়ে ভাগ করে বাকিগুলো নিচ থেকে উপরে পড়ো`,...dv(n,tb));
+ const o2=fb===2?tb:tb===2?fb:0;if(o2===8||o2===16)S.push(`💡 শর্টকাট: ${o2===8?'৩ বিট = ১ অক্টাল ডিজিট':'৪ বিট = ১ হেক্স ডিজিট'} (ডান দিক থেকে গ্রুপ করো)`);
+ S.push(`✅ ${ng}${t} (${BN[fb]}) = ${ng}${tr} (${BN[tb]})`);
+ return[[tb,...[2,8,10,16].filter(x=>x!==tb)].map(x=>[BN[x]+(x===tb?' ✅':''),ng+n.toString(x).toUpperCase()]),S]}
+/* ---------- binary converter ---------- */
+const rows=a=>a.map(r=>`<div><span>${r[0]}</span><span>${r[1]}</span></div>`).join('');
+R.bin=()=>`<div class="cvw"><div class="cvb from"><div class="cvh">FROM</div><select id="cf"><option value="2" selected>Binary</option><option value="8">Octal</option><option value="10">Decimal</option><option value="16">Hex</option></select><input id="cv" value="1011" autocapitalize="characters" autocomplete="off" placeholder="সংখ্যা লিখুন"></div><button type="button" class="swp" id="swp" aria-label="বদলাও">⇄</button><div class="cvb to"><div class="cvh">TO</div><select id="ct"><option value="2">Binary</option><option value="8">Octal</option><option value="10" selected>Decimal</option><option value="16">Hex</option></select><div class="cvr" id="cvr">—</div></div></div><div class="cvm" id="cvm"></div>${solUI('c')}<table class="bt" id="bt"><tr><th>সংখ্যা</th><th>Base (মোট চিহ্ন)</th><th>প্রতিটা অঙ্ক হতে পারবে</th><th>সর্বোচ্চ লম্বা</th></tr><tr data-b="2"><td>Binary</td><td>2টা</td><td>0, 1</td><td>৬৪ অঙ্ক</td></tr><tr data-b="8"><td>Octal</td><td>8টা</td><td>0 – 7</td><td>৬৪ অঙ্ক</td></tr><tr data-b="10"><td>Decimal</td><td>10টা</td><td>0 – 9</td><td>৬৪ অঙ্ক</td></tr><tr data-b="16"><td>Hex</td><td>16টা</td><td>0 – 9, A – F</td><td>৬৪ অঙ্ক</td></tr></table><div class="status" style="color:#5dffa0;line-height:1.7">💡 Hex-এ ১৬টা চিহ্ন: 0–9 (১০টা) + A–F (৬টা, A=10 … F=15)। ফলের ওপর ট্যাপ করলে কপি হবে।</div>`;
+I.bin=()=>{solWire('c');
+ const cv=$('#cv'),cf=$('#cf'),ct=$('#ct'),cr=$('#cvr'),cm=$('#cvm');
+ const go=()=>{const fb=+cf.value,tb=+ct.value;
+  document.querySelectorAll('#bt tr[data-b]').forEach(r=>r.classList.toggle('on',r.dataset.b===cf.value||r.dataset.b===ct.value));
+  cm.className='cvm';cm.textContent=`${BN[fb]} (Base ${fb}): শুধু ${DIGS[fb]} চলবে`;
+  if(!cv.value.trim()){cr.textContent='—';setSol(['সংখ্যা লিখলে সমাধান এখানে দেখাবে'],'c');return}
+  try{const[r,S]=baseConv(cv.value,fb,tb);cr.textContent=r[0][1];setSol(S,'c')}
+  catch(x){cr.textContent='—';cm.className='cvm bad';cm.textContent=`${BN[fb]} (Base ${fb})-এ শুধু ${DIGS[fb]} চলবে, সর্বোচ্চ ${MAXD} অঙ্ক`;setSol(['❌ '+cm.textContent],'c')}};
+ cv.oninput=cf.onchange=ct.onchange=go;
+ $('#swp').onclick=()=>{const a=cf.value;cf.value=ct.value;ct.value=a;if(cr.textContent!=='—')cv.value=cr.textContent;go()};
+ cr.onclick=()=>{const t=cr.textContent;if(t==='—')return;try{navigator.clipboard.writeText(t);cm.className='cvm';cm.textContent='✅ কপি হয়েছে'}catch(e){}};
+ go()};
+/* ---------- father-son age ---------- */
+const q=x=>+(+x).toFixed(4),sg=n=>n>=0?` + ${n}`:` − ${-n}`;
+function fs0(F,S,k){const Z=[`ধরি t বছর পরে পিতার বয়স = পুত্রের ${k} গুণ (t ঋণাত্মক হলে t বছর আগে)`,`${F} + t = ${k} × (${S} + t)`];
+ if(k===1){Z.push('k = ১ হলে ভাগ করা যায় না (k − ১ = ০)');return[[['ফল','সমাধান নেই']],Z]}
+ const t=(F-k*S)/(k-1);
+ Z.push(`${F} + t = ${k*S} + ${k}t`,`${F} − ${k*S} = ${k}t − t`,`${F-k*S} = ${k-1}t`,`t = ${F-k*S} ÷ ${k-1} = ${q(t)}`);
+ if(S+t<0||F+t<0){Z.push('❌ ওই সময় পুত্র জন্মায়নি, তাই এই সংখ্যায় সমাধান হয় না');return[[['ফল','সম্ভব নয়']],Z]}
+ const w=t>0?q(t)+' বছর পরে':t<0?q(-t)+' বছর আগে':'এখনই';
+ Z.push(`যাচাই: ${q(F+t)} = ${k} × ${q(S+t)} = ${q(k*(S+t))}`,`✅ ${w} পিতা ${q(F+t)} বছর, পুত্র ${q(S+t)} বছর`);
+ return[[['সময়',w],['তখন পিতা',q(F+t)+' বছর'],['তখন পুত্র',q(S+t)+' বছর']],Z]}
+function fs1(A,D){const F=(A+D)/2,S=(A-D)/2,Z=[`পিতা + পুত্র = ${A}`,`পিতা − পুত্র = ${D}`,`যোগ করে: ২ × পিতা = ${A} + ${D} = ${A+D}`,`পিতা = ${A+D} ÷ ২ = ${q(F)}`,`বিয়োগ করে: ২ × পুত্র = ${A} − ${D} = ${A-D}`,`পুত্র = ${A-D} ÷ ২ = ${q(S)}`];
+ if(S<0||F<0||D<0){Z.push('❌ বয়স ঋণাত্মক হতে পারে না — যোগফল, বিয়োগফলের চেয়ে বড় হতে হবে');return[[['ফল','সম্ভব নয়']],Z]}
+ Z.push(`✅ পিতা ${q(F)} বছর, পুত্র ${q(S)} বছর`);return[[['পিতা',q(F)+' বছর'],['পুত্র',q(S)+' বছর']],Z]}
+function fs2(a,b,c,d,n){
+ if([a,b,c,d].some(z=>!(z>0)))return[[['ভুল','অনুপাতের সংখ্যা ০-এর বেশি দাও']],['❌ অনুপাতের সব সংখ্যা ধনাত্মক হতে হবে']];
+ const den=d*a-c*b,Z=[`এখন পিতা = ${a}x, পুত্র = ${b}x`,`${n>=0?n+' বছর পরে':-n+' বছর আগে'}: (${a}x${sg(n)}) : (${b}x${sg(n)}) = ${c} : ${d}`,`আড়গুণন: ${d}(${a}x${sg(n)}) = ${c}(${b}x${sg(n)})`,`${d*a}x${sg(d*n)} = ${c*b}x${sg(c*n)}`,`(${d*a} − ${c*b})x = ${c*n} − ${d*n}`,`${den}x = ${n*(c-d)}`];
+ if(den===0){Z.push('❌ x-এর সহগ ০, তাই সমাধান হয় না');return[[['ফল','সমাধান নেই']],Z]}
+ const x=n*(c-d)/den;Z.push(`x = ${n*(c-d)} ÷ ${den} = ${q(x)}`);
+ if(!(x>0)||b*x+n<0||a*x+n<0){Z.push('❌ বয়স ধনাত্মক হতে হয় — সংখ্যাগুলো মেলে না');return[[['ফল','সম্ভব নয়']],Z]}
+ Z.push(`পিতা = ${a} × ${q(x)} = ${q(a*x)}`,`পুত্র = ${b} × ${q(x)} = ${q(b*x)}`,`যাচাই: ${q(a*x+n)} ÷ ${q(b*x+n)} = ${q((a*x+n)/(b*x+n))} ≈ ${q(c/d)}`,`✅ এখন পিতা ${q(a*x)} বছর, পুত্র ${q(b*x)} বছর`);
+ return[[['এখন পিতা',q(a*x)+' বছর'],['এখন পুত্র',q(b*x)+' বছর'],['x',q(x)]],Z]}
+const inp=(id,l,v)=>`<div><label>${l}</label><input type="number" id="${id}" value="${v}" inputmode="decimal"></div>`;
+R.fs=()=>`<div class="tabs"><button class="on" data-t="0">পরে/আগে</button><button data-t="1">যোগ-বিয়োগ</button><button data-t="2">অনুপাত</button></div>
+<div class="sec"><div class="status" style="color:var(--b)">কত বছর পরে/আগে পিতার বয়স পুত্রের k গুণ?</div><div class="row3">${inp('f_F','পিতা',40)}${inp('f_S','পুত্র',10)}${inp('f_k','গুণ (k)',3)}</div><button class="go" id="f0b">হিসাব করো</button><div class="res" id="f0o"></div>${solUI('f0')}</div>
+<div class="sec" hidden><div class="status" style="color:var(--b)">বয়সের যোগফল ও বিয়োগফল জানা থাকলে</div><div class="row2">${inp('f_A','যোগফল',50)}${inp('f_D','বিয়োগফল (পিতা − পুত্র)',30)}</div><button class="go" id="f1b">হিসাব করো</button><div class="res" id="f1o"></div>${solUI('f1')}</div>
+<div class="sec" hidden><div class="status" style="color:var(--b)">এখন পিতা : পুত্র = a : b</div><div class="row2">${inp('f_a','a',4)}${inp('f_b','b',1)}</div><label>কত বছর</label><div class="row2"><select id="f_w"><option value="1">পরে</option><option value="-1">আগে</option></select><input type="number" id="f_n" value="5" inputmode="decimal"></div><div class="status" style="color:var(--b)">তখন অনুপাত = c : d</div><div class="row2">${inp('f_c','c',3)}${inp('f_d','d',1)}</div><button class="go" id="f2b">হিসাব করো</button><div class="res" id="f2o"></div>${solUI('f2')}</div>`;
+I.fs=()=>{['f0','f1','f2'].forEach(solWire);
+ const tb=document.querySelectorAll('.tabs button'),sc=document.querySelectorAll('.sec'),v=id=>+$('#'+id).value;
+ tb.forEach(b=>b.onclick=()=>{tb.forEach(x=>x.classList.toggle('on',x===b));sc.forEach((x,i)=>x.hidden=i!=b.dataset.t)});
+ const run=(k,fn)=>{const[r,Z]=fn();$('#'+k+'o').innerHTML=rows(r);setSol(Z,k)};
+ $('#f0b').onclick=()=>run('f0',()=>fs0(v('f_F'),v('f_S'),v('f_k')));
+ $('#f1b').onclick=()=>run('f1',()=>fs1(v('f_A'),v('f_D')));
+ $('#f2b').onclick=()=>run('f2',()=>fs2(v('f_a'),v('f_b'),v('f_c'),v('f_d'),v('f_w')*v('f_n')));
+ ['f0b','f1b','f2b'].forEach(i=>$('#'+i).click())};
+
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+/* ---------- matrix rain ---------- */
+(()=>{const cv=$('#rain'),cx=cv.getContext('2d');if(matchMedia('(prefers-reduced-motion:reduce)').matches){cv.remove();return}
+const CH='01ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄ0123456789ABCDEF<>/{}$#',SZ=16;let dr=[],sp=[],cl=[];
+const rs=()=>{cv.width=innerWidth;cv.height=innerHeight;const n=Math.ceil(innerWidth/SZ);dr=Array.from({length:n},()=>Math.random()*-60);sp=Array.from({length:n},()=>.5+Math.random()*1.1);cl=Array.from({length:n},()=>{const r=Math.random();return r<.07?'#ff2d95':r<.14?'#19a7ff':'#00ff41'})};rs();addEventListener('resize',rs);
+setInterval(()=>{cx.fillStyle='rgba(2,6,3,.09)';cx.fillRect(0,0,cv.width,cv.height);cx.font=SZ+'px monospace';dr.forEach((y,i)=>{const x=i*SZ,r=Math.floor(y),c=()=>CH[Math.random()*CH.length|0];cx.fillStyle=cl[i];cx.fillText(c(),x,(r-1)*SZ);cx.fillStyle='#d8ffe6';cx.fillText(c(),x,r*SZ);dr[i]=r*SZ>cv.height&&Math.random()>.975?0:y+sp[i]})},55)})();
+/* ---------- running dots ---------- */
+(()=>{const cv=$('#dots'),cx=cv.getContext('2d');if(matchMedia('(prefers-reduced-motion:reduce)').matches){cv.remove();return}
+let W,H,P=[];const L=130,pick=()=>{const r=Math.random();return r<.12?'#ff2d95':r<.27?'#19a7ff':'#00ff41'};
+const rs=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;P=Array.from({length:Math.min(70,Math.floor(W*H/14000))},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.7,vy:(Math.random()-.5)*.7,c:pick()}))};rs();addEventListener('resize',rs);
+const draw=()=>{cx.clearRect(0,0,W,H);
+ for(let i=0;i<P.length;i++){const a=P[i];a.x+=a.vx;a.y+=a.vy;if(a.x<0||a.x>W)a.vx*=-1;if(a.y<0||a.y>H)a.vy*=-1;
+  for(let j=i+1;j<P.length;j++){const b=P[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<L){cx.strokeStyle=`rgba(0,255,65,${.4*(1-d/L)})`;cx.lineWidth=1;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.stroke()}}
+  cx.fillStyle=a.c;cx.shadowColor=a.c;cx.shadowBlur=10;cx.beginPath();cx.arc(a.x,a.y,2.2,0,6.283);cx.fill();cx.shadowBlur=0}
+ requestAnimationFrame(draw)};draw()})();
+</script>
+</body>
+</html>
